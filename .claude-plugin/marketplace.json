@@ -1,0 +1,14 @@
+{
+  "name": "attack-surface-auditor-agent",
+  "description": "Runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked evidence. Use before a launch, after a leak scare or once a quarter to find what strangers can read today, with a severity per finding and a list of what was not checked.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "attack-surface-auditor-agent",
+      "source": "./",
+      "description": "Runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked evidence. Use before a launch, after a leak scare or once a quarter to find what strangers can read today, with a severity per finding and a list of what was not checked."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "attack-surface-auditor-agent",
+  "description": "Runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked evidence. Use before a launch, after a leak scare or once a quarter to find what strangers can read today, with a severity per finding and a list of what was not checked.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent",
+  "repository": "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent",
+  "license": "Apache-2.0",
+  "keywords": ["security", "agent skill", "xtarvrse"]
+}
