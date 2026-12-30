@@ -30,7 +30,7 @@ Not checked: app.example.com (challenged; stopped this host. List the rest as no
 
 ## 4. Decide
 
-- `docs/.git/HEAD` is EXPOSED. One more capped read shows the same first line. Severity Medium (source code readable).
+- `docs/.git/HEAD` is EXPOSED. One more capped read shows the same first line. Severity Medium (the source code may be readable too; not fetched).
 - `app/backup.zip` LOOKS-SOFT-404. A manual look shows the app's fallback page with the path echoed. Clean, noted.
 - The app host was challenged after 12 paths. The founder allows the audit IP in the firewall for one hour; the
   re-run of the app host finds nothing more.
