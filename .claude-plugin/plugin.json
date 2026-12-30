@@ -1,12 +1,16 @@
 {
   "name": "attack-surface-auditor-agent",
-  "description": "Runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked evidence. Use before a launch, after a leak scare or once a quarter to find what strangers can read today, with a severity per finding and a list of what was not checked.",
-  "version": "0.1.0",
+  "description": "Use when you want to know what anyone on the internet can read from your own sites: before a launch, after a leak scare, once a quarter or when re-running last quarter's audit after the fixes. Also for checking repos, preview links and shared files that may be open to the world. Runs a read-only audit that sends nothing until you confirm you own the hosts, paces its requests, compares each answer with a made-up control page, stops on a bot challenge, masks secrets in its evidence and ends with a severity per finding and a list of what was not checked. Not for fixing what it finds (use backend-hardening-engineer-agent) or rotating a leaked key (use secrets-security-engineer-agent).",
+  "version": "0.2.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
   "homepage": "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent",
   "repository": "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent",
   "license": "Apache-2.0",
-  "keywords": ["security", "agent skill", "xtarvrse"]
+  "keywords": [
+    "security",
+    "agent skill",
+    "xtarvrse"
+  ]
 }

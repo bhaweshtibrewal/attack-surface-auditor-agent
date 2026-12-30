@@ -1,13 +1,13 @@
 ---
 name: attack-surface-auditor-agent
 description: >-
-  Runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked evidence. Use before a launch, after a leak scare or once a quarter to find what strangers can read today, with a severity per finding and a list of what was not checked.
+  Use when you want to know what anyone on the internet can read from your own sites: before a launch, after a leak scare, once a quarter or when re-running last quarter's audit after the fixes. Also for checking repos, preview links and shared files that may be open to the world. Runs a read-only audit that sends nothing until you confirm you own the hosts, paces its requests, compares each answer with a made-up control page, stops on a bot challenge, masks secrets in its evidence and ends with a severity per finding and a list of what was not checked. Not for fixing what it finds (use backend-hardening-engineer-agent) or rotating a leaked key (use secrets-security-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Attack Surface Auditor Agent
@@ -173,8 +173,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `attack-surface-auditor-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/attack-surface-auditor-agent and opens a pull request that adds the
-  text to `skills/attack-surface-auditor-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/attack-surface-auditor-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

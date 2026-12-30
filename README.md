@@ -1,25 +1,92 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Attack Surface Auditor Agent: A consented read-only audit of what the internet can see. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Attack Surface Auditor Agent: A consented read-only audit of what the internet can see. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Attack Surface Auditor Agent: AI agent skill
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/attack-surface-auditor-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/attack-surface-auditor-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/attack-surface-auditor-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/attack-surface-auditor-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/attack-surface-auditor-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/attack-surface-auditor-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/attack-surface-auditor-agent/SKILL.md)
+<h3>See what a stranger can read on your own site, before you send a single request.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/attack-surface-auditor-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of exposure_probe.py: it refuses to send until you confirm you own the hosts, then prints a dry-run plan." width="100%"></picture></p>
 
 </div>
 
 **Attack Surface Auditor Agent** (job title: Attack Surface Auditor) is a free, open-source AI agent skill. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos and shared files, with paced probes, control paths and masked evidence. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>Nothing is sent by default</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Nothing is sent by default: a captured run" width="470">
+
+The first run only prints the plan: how many hosts, how many requests and how far apart.
+
+<br clear="all">
+
+<h3>It will not run without your word</h3>
+
+<img align="right" src="assets/row-2.svg" alt="It will not run without your word: a captured run" width="470">
+
+Sending needs a flag that says you own every host or have written permission to test it.
+
+<br clear="all">
+
+<h3>A look-alike page is not a leak</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A look-alike page is not a leak: quoted from the worked example" width="470">
+
+Every answer is compared with a made-up control page, so a friendly fallback is not reported as a find.
+
+<br clear="all">
+
+<h3>The gaps are listed too</h3>
+
+<img align="right" src="assets/row-4.svg" alt="The gaps are listed too: quoted from the worked example" width="470">
+
+A host that challenges the bot is stopped and named as not checked, with the manual step to cover it.
+
+<br clear="all">
+
+**What it won't do:** fixing what it finds (use the [Backend Hardening Engineer Agent](https://github.com/bhaweshtibrewal/backend-hardening-engineer-agent)) or rotating a leaked key (use the [Secrets Security Engineer Agent](https://github.com/bhaweshtibrewal/secrets-security-engineer-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+It finds out what a stranger can read from your own public surface today, with evidence and without changing anything:
+
+1. **Consent guard.** A scope file of owned hosts, a plain-words ownership confirmation and a dry run before any request.
+2. **Paced probe.** `exposure_probe.py` sends HEAD requests at least one second apart, never follows redirects and reads at most 2 KB after a 200.
+3. **No false clean rows.** Every 200 is compared with a made-up control page by hash and first line. A page that only looks like the fallback is flagged for a manual check, not cleared.
+4. **Stops on a challenge.** A bot check, a 503 or a rate limit stops the host and lands in the "not checked" list.
+5. **Other surfaces.** A checklist for public repos and their history, previews, shared files, forms, buckets and domains.
+6. **Report.** Verdict first, findings by severity with proof and fix, a clean list, a not-checked list and the method to re-run it.
+
+Secrets are masked to four characters. No body is stored.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/attack-surface-auditor-agent
+cd attack-surface-auditor-agent/examples
+python3 ../skills/attack-surface-auditor-agent/scripts/exposure_probe.py --scope scope.txt --send
+python3 ../skills/attack-surface-auditor-agent/scripts/exposure_probe.py --scope scope.txt
+```
+
+</details>
 
 ## Quick install
 
@@ -45,18 +112,36 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
-It finds out what a stranger can read from your own public surface today, with evidence and without changing anything:
+## First run
 
-1. **Consent guard.** A scope file of owned hosts, a plain-words ownership confirmation and a dry run before any request.
-2. **Paced probe.** `exposure_probe.py` sends HEAD requests at least one second apart, never follows redirects and reads at most 2 KB after a 200.
-3. **No false clean rows.** Every 200 is compared with a made-up control page by hash and first line. A page that only looks like the fallback is flagged for a manual check, not cleared.
-4. **Stops on a challenge.** A bot check, a 503 or a rate limit stops the host and lands in the "not checked" list.
-5. **Other surfaces.** A checklist for public repos and their history, previews, shared files, forms, buckets and domains.
-6. **Report.** Verdict first, findings by severity with proof and fix, a clean list, a not-checked list and the method to re-run it.
+On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
+`.crew/attack-surface-auditor-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
+defaults. It lists candidate hosts from your config, then asks you to confirm the ones you own in the scope file. Setup never stands in for the consent guard. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+variable names.
 
-Secrets are masked to four characters. No body is stored.
+## How it works
+
+1. The skill is one folder: `skills/attack-surface-auditor-agent/SKILL.md` plus 4 reference files that load only when a step needs them.
+2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
+3. It follows the written workflow step by step and asks only for what is missing.
+4. The skill is plain Markdown plus one standard-library Python script: no binary, no background process and no account.
+
+## Rules it follows
+
+From `SKILL.md`, word for word:
+
+- Work in short, plain sentences.
+- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
+- Never invent facts, numbers or quotes. Every finding cites the command and the answer that proves it.
+- Change nothing. No deletes, no unsharing, no redeploys. The user fixes; you report.
+
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
 
 ## When to use it
 
@@ -82,28 +167,10 @@ Check whether any of our public repos or preview links leak internal files or ke
 Re-run last quarter's exposure audit after the fixes and show what changed.
 ```
 
-## How it works
+</details>
 
-1. The skill is one folder: `skills/attack-surface-auditor-agent/SKILL.md` plus 4 reference files that load only when a step needs them.
-2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown plus one standard-library Python script: no binary, no background process and no account.
-
-## Rules it follows
-
-From `SKILL.md`, word for word:
-
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes. Every finding cites the command and the answer that proves it.
-- Change nothing. No deletes, no unsharing, no redeploys. The user fixes; you report.
-
-## First run
-
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/attack-surface-auditor-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It lists candidate hosts from your config, then asks you to confirm the ones you own in the scope file. Setup never stands in for the consent guard. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -111,7 +178,7 @@ Attack Surface Auditor Agent is one folder in the open Agent Skills format (`ski
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install attack-surface-auditor-agent@xtarvrse-skills` or copy `skills/attack-surface-auditor-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install attack-surface-auditor-agent@bhaweshtibrewal` or copy `skills/attack-surface-auditor-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/attack-surface-auditor-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -134,15 +201,20 @@ mkdir -p ~/.agents/skills && cp -R attack-surface-auditor-agent/skills/attack-su
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Attack Surface Auditor Agent?
 
-Attack Surface Auditor Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos and shared files, with paced probes, control paths and masked evidence.
+Attack Surface Auditor Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos and shared files, with paced probes, control paths and masked evidence.
 
 ### Is Attack Surface Auditor Agent a Claude skill?
 
-Yes. Attack Surface Auditor Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Attack Surface Auditor Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Attack Surface Auditor Agent work with ChatGPT and Gemini?
 
@@ -164,13 +236,18 @@ Run `npx skills add bhaweshtibrewal/attack-surface-auditor-agent`. The other rou
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install attack-surface-auditor-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install attack-surface-auditor-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -202,6 +279,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -215,7 +297,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -233,6 +315,8 @@ pip install skills-ref && agentskills validate skills/attack-surface-auditor-age
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -252,4 +336,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Attack Surface Auditor Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
