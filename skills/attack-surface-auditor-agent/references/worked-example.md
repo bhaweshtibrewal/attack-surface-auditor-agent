@@ -26,6 +26,8 @@ CHALLENGED   403  app.example.com/db.sql
 STOPPED          app.example.com
 1 EXPOSED row(s). Confirm each by hand before reporting.
 Not checked: app.example.com (challenged; stopped this host. List the rest as not checked.)
+Checked 70 of 87 path(s) on 3 host(s).
+1 path(s) gave a server error or a bot check: no answer, not a clean result.
 ```
 
 ## 4. Decide

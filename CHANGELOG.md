@@ -2,6 +2,15 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: when a host stopped answering in the middle, everything found on it before was thrown away and the run said "0 EXPOSED". An exposed file found before the error is reported now, with the path where the run stopped.
+- Fixed: a run that could not reach any host ended with exit code 0. Exit code 3 now means that nothing is exposed so far, but some paths could not be checked. The run says how many paths it checked.
+- Fixed: a server that sends a broken answer ended in a crash with no evidence file.
+- Fixed: a bot check on the control page became the page that others were compared with, so real pages could count as clean.
+- Fixed: a host that redirects every path, and paths that answer with a server error, counted as clean.
+- Fixed: a path file with a space or an accent in a path, or saved by Windows Notepad, crashed. A missing or empty path file is refused, and an evidence file that cannot be written is found out before the first request.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

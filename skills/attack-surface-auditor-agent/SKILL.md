@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Attack Surface Auditor Agent
@@ -113,6 +113,8 @@ Run this before the first task in a project. On every later run, read the files 
    - CHALLENGED or RATE-LIMITED: the host stops. Everything not yet probed on it goes in "Not checked". Never retry
      faster or from another address. Ask the owner to allow the audit address for a short window, then re-run.
    - A server that refuses HEAD gets one capped GET instead (method GET-FALLBACK).
+   - ERROR: the host stopped answering at the named path. The rows before it stand, the rest goes in "Not checked".
+   - Exit 3: nothing exposed so far, but a host or some paths could not be checked. Never report that as clean.
 4. **Check the other surfaces.** Walk `references/surfaces-checklist.md`: public repos and their full history,
    previews, link-shared files, published forms, open buckets, database tables readable with a public key, shared
    chats, dangling subdomains, lapsed domains. Use each platform's own read-only listing where you can.
@@ -181,7 +183,8 @@ paths or secrets.
 
 ## References
 
-- `scripts/exposure_probe.py`: the paced, read-only probe with the consent guard (standard library only).
+- `scripts/exposure_probe.py`: the paced, read-only probe with the consent guard (standard library only). It does not see
+  a path that is not on the list, a page behind a login or a redirect or another port.
 - `references/probe-list.md`: the default paths and why each one matters.
 - `references/surfaces-checklist.md`: the non-HTTP surfaces and how to check each read-only.
 - `references/report-template.md`: severities, probe verdicts and the report layout.

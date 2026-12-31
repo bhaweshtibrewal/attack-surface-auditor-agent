@@ -215,3 +215,77 @@ def test_head_refused_and_206_secret_is_exposed():
 def test_head_refused_and_206_fallback_page_is_soft_404():
     rows = ep.probe_host("site.example", ["/db.sql"], _head_refused_range_honoured("/.env"), lambda s: None, 1.0)
     assert [r["verdict"] for r in rows if r.get("path") == "/db.sql"] == ["SOFT-404"]
+
+
+# Mistakes found on 2026-12-31: an error in the middle of a host threw away the exposed file that was found before it.
+SEND = ["--send", "--i-own-these-hosts"]
+
+
+def _breaks_at(path, exc, pages=("/.env",), on="HEAD"):
+    def fetch(scheme, host, method, p, max_bytes, timeout):
+        if p == path and method == on:
+            raise exc
+        if p in pages:
+            return 200, {}, b"KEY=abc" if method == "GET" else b""
+        return 404, {}, b""
+    return fetch
+
+
+def test_rows_found_before_an_error_are_kept():
+    import http.client
+    for exc in (TimeoutError("timed out"), http.client.BadStatusLine("xx"), ConnectionResetError("reset")):
+        code, text = run(["--scope", scope_file("example.com")] + SEND, _breaks_at("/db.sql", exc))
+        assert code == 1 and "1 EXPOSED row(s)" in text and "stopped at /db.sql" in text, text
+
+
+def test_a_get_that_fails_after_a_200_is_still_exposed():
+    code, text = run(["--scope", scope_file("example.com")] + SEND, _breaks_at("/.env", TimeoutError("slow"), on="GET"))
+    assert code == 1 and "1 EXPOSED" in text and "could not be read" in text, text
+
+
+def test_a_host_that_was_not_checked_is_exit_3():
+    import http.client
+
+    def dead(*a):
+        raise http.client.BadStatusLine("nonsense")
+    code, text = run(["--scope", scope_file("example.com")] + SEND, dead)
+    assert code == 3 and "Not checked: example.com" in text and "Checked 0 of" in text, text
+    code, text = run(["--scope", scope_file("example.com")] + SEND, _breaks_at("/db.sql", TimeoutError("x"), pages=()))
+    assert code == 3, text
+
+
+def test_server_errors_and_all_redirects_are_not_clean():
+    for answer in ((500, {}, b""), (301, {"location": "https://www.example.com/"}, b"")):
+        code, text = run(["--scope", scope_file("example.com")] + SEND, lambda *a: answer)
+        assert code == 3, text
+
+
+def test_bot_check_on_the_control_get_stops_the_host():
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        return (200, {}, b"") if method == "HEAD" else (503, {"retry-after": "9"}, b"wait")
+    code, text = run(["--scope", scope_file("example.com")] + SEND, fetch)
+    assert code == 3 and "challenged" in text and "SOFT-404" not in text, text
+
+
+def test_scope_and_extra_files_from_windows_and_a_path_with_a_space():
+    seen = []
+
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        seen.append(path)
+        return 404, {}, b""
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "s.txt").write_bytes("Example.com\r\n".encode("utf-8-sig"))
+    (d / "e.txt").write_bytes("  # note\nold notes.txt\ncaf\u00e9.txt\n".encode("utf-16"))
+    code, text = run(["--scope", str(d / "s.txt"), "--extra", str(d / "e.txt")] + SEND, fetch)
+    assert code == 0 and "/old%20notes.txt" in seen and "/caf%C3%A9.txt" in seen, text
+
+
+def test_bad_extra_and_out_are_refused_before_a_request():
+    def never(*a):
+        raise AssertionError("a request was sent")
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "empty.txt").write_text("# nothing\n")
+    scope = scope_file("example.com")
+    for more in (["--extra", str(d / "no.txt")], ["--extra", str(d / "empty.txt")], ["--out", scope], ["--out", str(d / "x" / "y.txt")]):
+        code, text = run(["--scope", scope] + more + SEND, never)
+        assert code == 2 and "refused" in text, (more, text)

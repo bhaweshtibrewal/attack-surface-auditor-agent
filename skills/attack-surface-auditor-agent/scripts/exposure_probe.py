@@ -10,6 +10,11 @@ made-up control path. Dry run by default: nothing is sent without --send and --i
 Rules built in: hosts must be in the scope file; HEAD first (one capped GET if a server refuses HEAD); a GET capped
 at 2 KB only after a 200, compared by hash and first line with the control page; a bot challenge stops the host; redirects are never followed; at least one second between requests; secret-shaped strings are
 masked to four characters. Standard library only.
+
+What it does not see: a path that is not on the list, a page behind a login or a redirect (it is never followed, so probe
+the target host too) and another port. A host that stops answering is reported with the path where it stopped.
+Exit codes: 0 every path was checked and none is exposed, 1 something is exposed, 2 refused, 3 nothing exposed so far but
+some paths could not be checked.
 """
 from __future__ import annotations
 
@@ -17,10 +22,12 @@ import argparse
 import hashlib
 import http.client
 import json
+import os
 import re
 import secrets
 import sys
 import time
+import urllib.parse
 
 DEFAULT_PATHS = [
     "/.env", "/.env.local", "/.env.production", "/.git/HEAD", "/.git/config", "/.DS_Store",
@@ -58,16 +65,25 @@ def mask_line(text: str) -> str:
     return KEY_VALUE.sub(lambda m: m.group(1) + "****", mask(text))
 
 
+def read_lines(path: str) -> list[str]:
+    """Lines of a UTF-8 or UTF-16 text file, with or without a mark at the start."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+    if "\0" in text:
+        raise ValueError(f"{path} is not UTF-8 text")
+    return text.splitlines()
+
+
 def load_scope(path: str) -> set[str]:
     hosts = set()
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            h = line.split("#", 1)[0].strip().lower()
-            if not h:
-                continue
-            if not HOST_RE.match(h):
-                raise ValueError(f"not a plain host name: {h!r}")
-            hosts.add(h)
+    for line in read_lines(path):
+        h = line.split("#", 1)[0].strip().lower()
+        if not h:
+            continue
+        if not HOST_RE.match(h):
+            raise ValueError(f"not a plain host name: {h!r}")
+        hosts.add(h)
     if not hosts:
         raise ValueError("the scope file lists no hosts")
     return hosts
@@ -125,8 +141,23 @@ def fingerprint(body: bytes) -> tuple[str, str]:
     return hashlib.sha256(capped).hexdigest(), (first[0].strip() if first else "")
 
 
+FAILURES = (OSError, http.client.HTTPException)
+
+
 def probe_host(host, paths, fetch, sleep, delay, scheme="https", timeout=10.0):
+    """The rows of one host. An error in the middle ends the host and keeps every row found before it."""
     rows = []
+    place = {"at": "the control path"}
+    try:
+        return _probe(host, paths, fetch, sleep, delay, scheme, timeout, rows, place)
+    except FAILURES as exc:
+        why = mask(str(exc) or type(exc).__name__)[:200]
+        rows.append({"host": host, "verdict": "ERROR",
+                     "note": f"stopped at {place['at']}: {why}. That path and the ones after it were not checked"})
+        return rows
+
+
+def _probe(host, paths, fetch, sleep, delay, scheme, timeout, rows, place):
 
     def ask(path):
         """HEAD first. A server that refuses HEAD (405 or 501) gets one capped GET instead, still paced."""
@@ -153,9 +184,12 @@ def probe_host(host, paths, fetch, sleep, delay, scheme="https", timeout=10.0):
     if st == 200:
         if body is None:
             sleep(delay)
-            _, _, body = fetch(scheme, host, "GET", control_path, MAX_GET, timeout)
+            gst, ghd, body = fetch(scheme, host, "GET", control_path, MAX_GET, timeout)
+            if classify(gst, ghd) in STOP_VERDICTS:  # a bot check must never become the page others are compared with
+                return stop(classify(gst, ghd))
         control = fingerprint(body)
     sleep(delay)
+    place["at"] = "/"
     st, hd, _ = fetch(scheme, host, "HEAD", "/", 0, timeout)
     if classify(st, hd) in STOP_VERDICTS:
         return stop(classify(st, hd))
@@ -167,6 +201,7 @@ def probe_host(host, paths, fetch, sleep, delay, scheme="https", timeout=10.0):
                  "missing_headers": missing})
     for path in paths:
         sleep(delay)
+        place["at"] = path
         st, hd, body, how = ask(path)
         verdict = classify(st, hd)
         row = {"host": host, "path": path, "method": how, "status": st, "size": hd.get("content-length"),
@@ -176,8 +211,17 @@ def probe_host(host, paths, fetch, sleep, delay, scheme="https", timeout=10.0):
         if verdict == "EXPOSED":
             if body is None:
                 sleep(delay)
-                gst, _, body = fetch(scheme, host, "GET", path, MAX_GET, timeout)
+                try:
+                    gst, ghd, body = fetch(scheme, host, "GET", path, MAX_GET, timeout)
+                except FAILURES:
+                    row["note"] = "answers 200, its content could not be read"
+                    rows.append(row)
+                    raise
                 row["get_status"] = gst
+                if classify(gst, ghd) in STOP_VERDICTS:
+                    row["note"] = "answers 200, its content could not be read"
+                    rows.append(row)
+                    return stop(classify(gst, ghd))
             digest, first = fingerprint(body)
             if control and digest == control[0]:
                 verdict = "SOFT-404"
@@ -270,9 +314,21 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
         print(f"refused: not in scope: {', '.join(outside)}", file=out)
         return 2
     paths = list(DEFAULT_PATHS)
-    if args.extra:
-        with open(args.extra, encoding="utf-8") as fh:
-            paths += ["/" + ln.strip().lstrip("/") for ln in fh if ln.strip() and not ln.startswith("#")]
+    try:
+        if args.extra:
+            more = [ln.strip() for ln in read_lines(args.extra) if ln.strip() and not ln.strip().startswith("#")]
+            if not more:
+                raise ValueError(f"{args.extra} lists no path")
+            paths += [urllib.parse.quote("/" + ln.lstrip("/"), safe="/%?&=+:@,;~!$'()*") for ln in more]
+        if args.out:
+            same = [f for f in (args.scope, args.extra) if f and os.path.realpath(f) == os.path.realpath(args.out)]
+            if same:
+                raise ValueError(f"--out would overwrite {same[0]}")
+            if args.send and args.owned:
+                open(args.out, "a", encoding="utf-8").close()  # find out before the first request, not after the last
+    except (OSError, ValueError) as exc:
+        print(f"refused: {exc}", file=out)
+        return 2
     delay = max(MIN_DELAY, args.delay)
     if not args.send:
         print(f"DRY RUN: {len(targets)} host(s), {len(paths) + 2} HEAD requests each, {delay}s apart.", file=out)
@@ -286,10 +342,7 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
     scheme = "http" if args.http else "https"
     all_rows = []
     for h in targets:
-        try:
-            all_rows += probe_host(h, paths, fetch, sleep, delay, scheme)
-        except OSError as exc:
-            all_rows.append({"host": h, "verdict": "ERROR", "note": mask(str(exc))[:200]})
+        all_rows += probe_host(h, paths, fetch, sleep, delay, scheme)
     for r in all_rows:
         extra = r.get("first_line") or r.get("location") or ", ".join(r.get("missing_headers", [])) or r.get("note", "")
         print(f"{r.get('verdict', ''):12} {r.get('status', '-')!s:4} {r['host']}{r.get('path', '')}  {extra}", file=out)
@@ -306,7 +359,21 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
               "Check each by hand; they are not cleared.", file=out)
     for r in stopped:
         print(f"Not checked: {r['host']} ({r.get('note', '')})", file=out)
-    return 1 if exposed else 0
+    asked = [r for r in all_rows if r.get("path") and r["verdict"] not in ("CONTROL", "HEADERS")]
+    unclear = [r for r in asked if str(r.get("status", "")).startswith("5") or r["verdict"] in STOP_VERDICTS]
+    moved = [r for r in asked if r["verdict"] == "REDIRECT"]
+    print(f"Checked {len(asked) - len(unclear)} of {len(paths) * len(targets)} path(s) on {len(targets)} host(s).", file=out)
+    if unclear:
+        print(f"{len(unclear)} path(s) gave a server error or a bot check: no answer, not a clean result.", file=out)
+    walled = [h for h in targets if [r for r in asked if r["host"] == h]
+              and all(r["verdict"] == "REDIRECT" for r in asked if r["host"] == h)]
+    if moved:
+        print(f"{len(moved)} path(s) redirect and were not followed: probe the target host too when it is yours.", file=out)
+    for h in walled:
+        print(f"Not checked: {h} (every path redirects, so nothing on it was seen)", file=out)
+    if exposed:
+        return 1
+    return 3 if stopped or unclear or walled else 0
 
 
 if __name__ == "__main__":
