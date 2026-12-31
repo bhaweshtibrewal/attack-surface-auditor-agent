@@ -289,3 +289,26 @@ def test_bad_extra_and_out_are_refused_before_a_request():
     for more in (["--extra", str(d / "no.txt")], ["--extra", str(d / "empty.txt")], ["--out", scope], ["--out", str(d / "x" / "y.txt")]):
         code, text = run(["--scope", scope] + more + SEND, never)
         assert code == 2 and "refused" in text, (more, text)
+
+
+# Independent review of 2026-12-31.
+def test_a_row_that_is_not_cleared_is_not_exit_0():
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        body = b"<!doctype html>\nup 3 days, 12 workers" if path == "/server-status" else b"<!doctype html>\nhome"
+        return 200, {}, body if method == "GET" else b""
+    code, text = run(["--scope", scope_file("example.com")] + SEND, fetch)
+    assert code == 3 and "1 LOOKS-SOFT-404 row(s)" in text, (code, text)
+
+
+def test_evidence_of_an_earlier_run_is_kept():
+    d = pathlib.Path(tempfile.mkdtemp())
+    old, new, dead = d / "ev.jsonl", d / "ev2.jsonl", d / "dead.jsonl"
+    old.write_text("evidence of run 1\n")
+    dead.symlink_to(d / "nowhere")
+    base = ["--scope", scope_file("example.com")]
+    for p in (old, dead):
+        code, text = run(base + SEND + ["--out", str(p)], FakeSite({}))
+        assert code == 2 and "Give a new name" in text, text
+    assert old.read_text() == "evidence of run 1\n" and not (d / "nowhere").exists()
+    new.write_text("")
+    assert run(base + SEND + ["--out", str(new)], FakeSite({}))[0] == 0 and "example.com" in new.read_text()

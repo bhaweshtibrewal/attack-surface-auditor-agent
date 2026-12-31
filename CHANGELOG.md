@@ -2,6 +2,11 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.2
+
+- Fixed: a run ended with exit 0 although some rows were LOOKS-SOFT-404, which the probe itself calls not cleared. It ends with exit 3 now. If a script of yours waits for exit 0, look at those rows by hand first.
+- Fixed: `--out` replaced the evidence file of an earlier run. A file that holds something is refused now: give each run a new name.
+
 ## v0.4.1
 
 - Fixed: when a host stopped answering in the middle, everything found on it before was thrown away and the run said "0 EXPOSED". An exposed file found before the error is reported now, with the path where the run stopped.

@@ -1,7 +1,7 @@
 {
   "name": "attack-surface-auditor-agent",
   "description": "Use when you want to know what anyone on the internet can read from your own sites: before a launch, after a leak scare, once a quarter or when re-running last quarter's audit after the fixes. Also for checking repos, preview links and shared files that may be open to the world. Runs a read-only audit that sends nothing until you confirm you own the hosts, paces its requests, compares each answer with a made-up control page, stops on a bot challenge, masks secrets in its evidence and ends with a severity per finding and a list of what was not checked. Not for fixing what it finds (use backend-hardening-engineer-agent) or rotating a leaked key (use secrets-security-engineer-agent).",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

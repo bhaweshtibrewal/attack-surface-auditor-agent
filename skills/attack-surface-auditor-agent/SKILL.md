@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # Attack Surface Auditor Agent
@@ -105,7 +105,7 @@ Run this before the first task in a project. On every later run, read the files 
 2. **Plan.** Build the scope file. Pick the path list (`references/probe-list.md`) and add the real names of
    internal files at the site's repo root. Run `python3 S/exposure_probe.py --scope scope.txt` (no `--send`) and show the plan.
 3. **Probe the sites.** With consent confirmed, run
-   `python3 S/exposure_probe.py --scope scope.txt --send --i-own-these-hosts --out evidence.jsonl`. Every host gets a
+   `python3 S/exposure_probe.py --scope scope.txt --send --i-own-these-hosts --out evidence.jsonl` (a new name for each run). Every host gets a
    made-up control path. Each 200 is compared with the control page by a hash of its first 2 KB and its first line.
    Decision rules:
    - Same hash as the control: SOFT-404, clean.
@@ -114,7 +114,7 @@ Run this before the first task in a project. On every later run, read the files 
      faster or from another address. Ask the owner to allow the audit address for a short window, then re-run.
    - A server that refuses HEAD gets one capped GET instead (method GET-FALLBACK).
    - ERROR: the host stopped answering at the named path. The rows before it stand, the rest goes in "Not checked".
-   - Exit 3: nothing exposed so far, but a host or some paths could not be checked. Never report that as clean.
+   - Exit 3: nothing exposed so far, but a host or some paths could not be checked or a LOOKS-SOFT-404 row waits for a look. Never report that as clean.
 4. **Check the other surfaces.** Walk `references/surfaces-checklist.md`: public repos and their full history,
    previews, link-shared files, published forms, open buckets, database tables readable with a public key, shared
    chats, dangling subdomains, lapsed domains. Use each platform's own read-only listing where you can.

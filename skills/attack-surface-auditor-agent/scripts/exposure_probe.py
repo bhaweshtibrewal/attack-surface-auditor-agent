@@ -14,7 +14,7 @@ masked to four characters. Standard library only.
 What it does not see: a path that is not on the list, a page behind a login or a redirect (it is never followed, so probe
 the target host too) and another port. A host that stops answering is reported with the path where it stopped.
 Exit codes: 0 every path was checked and none is exposed, 1 something is exposed, 2 refused, 3 nothing exposed so far but
-some paths could not be checked.
+some paths could not be checked or need a look by hand (LOOKS-SOFT-404).
 """
 from __future__ import annotations
 
@@ -248,7 +248,7 @@ def build_parser():
                    help="confirms you own every host in scope or have written permission to test it")
     p.add_argument("--delay", type=float, default=1.5, help="seconds between requests (minimum 1.0)")
     p.add_argument("--http", action="store_true", help="use plain http instead of https")
-    p.add_argument("--out", help="write evidence lines (JSON) to this file")
+    p.add_argument("--out", help="write evidence lines (JSON) to this new file; a file that holds something is never written over")
     return p
 
 
@@ -324,6 +324,8 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
             same = [f for f in (args.scope, args.extra) if f and os.path.realpath(f) == os.path.realpath(args.out)]
             if same:
                 raise ValueError(f"--out would overwrite {same[0]}")
+            if os.path.isfile(args.out) and os.path.getsize(args.out) or os.path.islink(args.out) and not os.path.exists(args.out):
+                raise ValueError(f"{args.out} is there already, maybe with the evidence of an earlier run. Give a new name")
             if args.send and args.owned:
                 open(args.out, "a", encoding="utf-8").close()  # find out before the first request, not after the last
     except (OSError, ValueError) as exc:
@@ -373,7 +375,7 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
         print(f"Not checked: {h} (every path redirects, so nothing on it was seen)", file=out)
     if exposed:
         return 1
-    return 3 if stopped or unclear or walled else 0
+    return 3 if stopped or unclear or walled or looks else 0
 
 
 if __name__ == "__main__":
