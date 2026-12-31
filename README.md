@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Attack Surface Auditor Agent: A consented read-only audit of what the internet can see. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Attack Surface Auditor Agent: See what a stranger can read on your own site, before you send a single request. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Attack Surface Auditor Agent: AI agent skill
