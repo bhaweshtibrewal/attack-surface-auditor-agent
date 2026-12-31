@@ -1,6 +1,6 @@
 # Attack Surface Auditor Agent
 
-> Attack Surface Auditor Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison, bot challenge detection and masked. Free under Apache-2.0.
+> Attack Surface Auditor Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See what a stranger can read on your own site, before you send a single request. Runs a read-only audit that sends nothing until you confirm you own the hosts, paces its requests, compares each answer with a made-up control page, stops on a bot challenge, masks secrets in its evidence and ends with a severity per finding and a list of what was not checked. Free under Apache-2.0.
 
 Attack Surface Auditor Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/attack-surface-auditor-agent. Apache-2.0. See NOTICE.
