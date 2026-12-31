@@ -2,6 +2,12 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.3
+
+- The page has a new title: "Attack Surface Auditor: see what your website gives away to strangers". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.4.2
 
 - Fixed: a run ended with exit 0 although some rows were LOOKS-SOFT-404, which the probe itself calls not cleared. It ends with exit 3 now. If a script of yours waits for exit 0, look at those rows by hand first.
