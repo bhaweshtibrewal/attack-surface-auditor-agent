@@ -397,3 +397,21 @@ def test_extra_paths_as_people_write_them():
     seen.clear()
     code, text = run(["--scope", scope_file("example.com"), "--extra", _extra("https://example.com/notes.md\n")] + SEND, fetch)
     assert code == 2 and "path only" in text and not seen, text
+
+
+def test_a_site_that_refuses_every_path_was_not_checked():
+    def site(answer):
+        return lambda scheme, host, method, path, max_bytes, timeout: (answer(path), {}, b"")
+    for answer in (lambda p: 403, lambda p: 401, lambda p: 200 if p == "/" else 403, lambda p: 404 if "not-a-real" in p else 403,
+                   lambda p: 403 if p.startswith("/.") else 301):  # the last one: nothing was seen either
+        code, text = run(["--scope", scope_file("example.com")] + SEND, site(answer))
+        assert code == 3 and "Not checked: example.com" in text and "Checked 0 of 25" in text, text
+    code, text = run(["--scope", scope_file("example.com")] + SEND, site(lambda p: 403 if p.startswith("/.") else 404))
+    assert code == 0 and "Not checked" not in text and "Checked 25 of 25" in text, text  # hidden files refused, the rest absent
+
+
+def test_one_refusing_site_does_not_hide_behind_a_clean_one():
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        return (403 if host == "b.example.com" else 404), {}, b""
+    code, text = run(["--scope", scope_file("a.example.com\nb.example.com")] + SEND, fetch)
+    assert code == 3 and "Not checked: b.example.com" in text and "Not checked: a." not in text and "Checked 25 of 50" in text, text

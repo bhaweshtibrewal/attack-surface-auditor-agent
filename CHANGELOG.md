@@ -2,6 +2,13 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.7
+
+Fixes to `exposure_probe.py`. Run it again on a site that answered every path with 403.
+
+- Fixed: a site that refused every path with 401 or 403 ended as "0 EXPOSED" with exit code 0. A wall in front of the site answers like that too, so nothing was seen. The site is listed as not checked now and the run ends with exit code 3. The same holds for a site that refuses some paths and redirects all the others.
+- The paths of such a site no longer count as checked in the "Checked 25 of 25" line.
+
 ## v0.4.6
 
 - Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.

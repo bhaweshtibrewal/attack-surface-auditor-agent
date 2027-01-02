@@ -380,17 +380,23 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
     unclear = [r for r in asked if str(r.get("status", "")).startswith("5") or r["verdict"] in STOP_VERDICTS]
     other = [r for r in asked if r["verdict"].startswith("OTHER-") and r not in unclear]
     moved = [r for r in asked if r["verdict"] == "REDIRECT"]
-    print(f"Checked {len(asked) - len(unclear) - len(other)} of {len(paths) * len(targets)} path(s) on {len(targets)} host(s).", file=out)
+    walled = {}  # a site that refuses or redirects every path looks the same with and without an open file behind it
+    for h in targets:
+        said = {r["verdict"] for r in asked if r["host"] == h}
+        if said and said <= {"HIDDEN", "REDIRECT"}:
+            walled[h] = ("every path redirects, so nothing on it was seen" if said == {"REDIRECT"} else
+                         f"every path is refused{' or redirects' if len(said) > 1 else ' with 401 or 403'}. A wall in front of the site answers like that "
+                         "too, so this does not show that the files are closed. Ask from a place that the site lets in")
+    unseen = [r for r in asked if r["host"] in walled]
+    print(f"Checked {len(asked) - len(unclear) - len(other) - len(unseen)} of {len(paths) * len(targets)} path(s) on {len(targets)} host(s).", file=out)
     if unclear:
         print(f"{len(unclear)} path(s) gave a server error or a bot check: no answer, not a clean result.", file=out)
     if other:
         print(f"{len(other)} path(s) gave an answer that is neither a page nor a refusal (OTHER): look at each by hand.", file=out)
-    walled = [h for h in targets if [r for r in asked if r["host"] == h]
-              and all(r["verdict"] == "REDIRECT" for r in asked if r["host"] == h)]
     if moved:
         print(f"{len(moved)} path(s) redirect and were not followed: probe the target host too when it is yours.", file=out)
-    for h in walled:
-        print(f"Not checked: {h} (every path redirects, so nothing on it was seen)", file=out)
+    for h, why in walled.items():
+        print(f"Not checked: {h} ({why})", file=out)
     if exposed:
         return 1
     return 3 if stopped or unclear or other or walled or looks else 0
