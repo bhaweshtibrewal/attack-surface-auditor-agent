@@ -2,6 +2,10 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.6
+
+- Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.
+
 ## v0.4.5
 
 Fixes to `exposure_probe.py`. Run it again on a site that answered every path with the same unusual code.
