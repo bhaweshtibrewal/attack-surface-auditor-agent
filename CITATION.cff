@@ -2,28 +2,23 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "Attack Surface Auditor Agent"
-abstract: "Attack Surface Auditor Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: Attack Surface Auditor. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos and shared files, with paced probes, control paths and masked evidence. Apache-2.0."
+abstract: "Attack Surface Auditor Agent: an open-source AI crew member for any AI assistant or agent, including any that reads AGENTS.md. Job title: Attack Surface Auditor. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos and shared files, with paced probes, control paths and masked evidence. Apache-2.0."
 authors:
   - given-names: "Bhawesh"
     family-names: "Tibrewal"
 repository-code: "https://github.com/bhaweshtibrewal/attack-surface-auditor-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.4.3"
-date-released: 2027-01-01
+version: "0.4.4"
+date-released: 2027-01-02
 keywords:
   - "Attack Surface Auditor AI agent"
   - "attack surface audit"
   - "external exposure check"
   - "consented security audit"
   - "attack surface auditor agent skill"
-  - "Claude Code skill"
+  - "AI agent skill"
   - "AI crew member"
   - "open-source AI agent"
-  - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"

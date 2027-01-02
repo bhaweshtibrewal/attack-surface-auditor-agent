@@ -1,5 +1,5 @@
 {
-  "description": "Attack Surface Auditor Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison. Apache-2.0.",
+  "description": "Attack Surface Auditor Agent: a free, open-source AI agent skill for any AI assistant or agent. It runs a consented read-only audit of what anyone on the internet can read from your own sites, repos, preview links and shared files, with paced probes, control-page comparison. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/attack-surface-auditor-agent/",
   "topics": [
     "attack-surface",
@@ -9,17 +9,14 @@
     "appsec",
     "attack-surface-auditor",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "agents-md",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
     "xtarvrse",
-    "open-source"
+    "open-source",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
