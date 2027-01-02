@@ -51,7 +51,7 @@ SECRETISH = re.compile(r"[A-Za-z0-9_\-+/]{20,}")
 
 
 USERINFO = re.compile(r"//[^/@\s]+@")
-KEY_VALUE = re.compile(r"^(\s*[^=:\s][^=:]{0,60}?\s*[=:]\s*)\S.*$")
+KEY_VALUE = re.compile(r"^([^=:]*[=:]\s*)\S.*$")
 
 
 def mask(text: str) -> str:
@@ -100,7 +100,10 @@ def http_fetch(scheme: str, host: str, method: str, path: str, max_bytes: int, t
         conn.request(method, path, headers=headers)
         resp = conn.getresponse()
         body = resp.read(max_bytes) if method == "GET" else b""
-        return resp.status, {k.lower(): v for k, v in resp.getheaders()}, body
+        found = {}
+        for k, v in resp.getheaders():  # a header may come more than once
+            found[k.lower()] = f"{found[k.lower()]}, {v}" if k.lower() in found else v
+        return resp.status, found, body
     finally:
         conn.close()
 
@@ -138,7 +141,7 @@ def fingerprint(body: bytes) -> tuple[str, str]:
     """SHA-256 of the first 2 KB and the first non-empty line, used to compare a page with the control page."""
     capped = (body or b"")[:MAX_GET]
     first = capped.decode("utf-8", "replace").strip().splitlines()[:1]
-    return hashlib.sha256(capped).hexdigest(), (first[0].strip() if first else "")
+    return hashlib.sha256(capped).hexdigest(), "".join(c if c.isprintable() else "?" for c in first[0].strip()) if first else ""
 
 
 FAILURES = (OSError, http.client.HTTPException)
@@ -190,14 +193,14 @@ def _probe(host, paths, fetch, sleep, delay, scheme, timeout, rows, place):
         control = fingerprint(body)
     sleep(delay)
     place["at"] = "/"
-    st, hd, _ = fetch(scheme, host, "HEAD", "/", 0, timeout)
+    st, hd, _, how = ask("/")
     if classify(st, hd) in STOP_VERDICTS:
         return stop(classify(st, hd))
     missing = [label for key, label in HEADER_CHECKS.items() if key not in hd]
     framing = "x-frame-options" in hd or "frame-ancestors" in hd.get("content-security-policy", "")
     if not framing:
         missing.append("frame protection")
-    rows.append({"host": host, "path": "/", "method": "HEAD", "status": st, "verdict": "HEADERS",
+    rows.append({"host": host, "path": "/", "method": how, "status": st, "verdict": "HEADERS",
                  "missing_headers": missing})
     for path in paths:
         sleep(delay)
@@ -222,6 +225,10 @@ def _probe(host, paths, fetch, sleep, delay, scheme, timeout, rows, place):
                     row["note"] = "answers 200, its content could not be read"
                     rows.append(row)
                     return stop(classify(gst, ghd))
+                if classify(gst, ghd) in ("ABSENT", "HIDDEN", "REDIRECT"):  # some servers say 200 to every HEAD
+                    row["verdict"] = classify(gst, ghd)
+                    rows.append(row)
+                    continue
             digest, first = fingerprint(body)
             if control and digest == control[0]:
                 verdict = "SOFT-404"
@@ -316,10 +323,16 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
     paths = list(DEFAULT_PATHS)
     try:
         if args.extra:
-            more = [ln.strip() for ln in read_lines(args.extra) if ln.strip() and not ln.strip().startswith("#")]
+            more = [re.split(r"\s#\s", ln, maxsplit=1)[0].strip() for ln in read_lines(args.extra) if not ln.strip().startswith("#")]
+            more = [ln[2:] if ln.startswith("./") else ln for ln in more if ln]
             if not more:
                 raise ValueError(f"{args.extra} lists no path")
+            for ln in more:
+                if re.match(r"(?i)https?://", ln):
+                    raise ValueError(f"{args.extra} holds a whole address. Give the path only, such as /notes.md")
+            more = [re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", ln) for ln in more]
             paths += [urllib.parse.quote("/" + ln.lstrip("/"), safe="/%?&=+:@,;~!$'()*") for ln in more]
+            paths = list(dict.fromkeys(paths))
         if args.out:
             same = [f for f in (args.scope, args.extra) if f and os.path.realpath(f) == os.path.realpath(args.out)]
             if same:
@@ -345,13 +358,15 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
     all_rows = []
     for h in targets:
         all_rows += probe_host(h, paths, fetch, sleep, delay, scheme)
-    for r in all_rows:
-        extra = r.get("first_line") or r.get("location") or ", ".join(r.get("missing_headers", [])) or r.get("note", "")
-        print(f"{r.get('verdict', ''):12} {r.get('status', '-')!s:4} {r['host']}{r.get('path', '')}  {extra}", file=out)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             for r in all_rows:
                 fh.write(json.dumps(r) + "\n")
+    if hasattr(out, "reconfigure"):
+        out.reconfigure(errors="replace")  # a letter the terminal does not know must not end the run
+    for r in all_rows:
+        extra = r.get("first_line") or r.get("location") or ", ".join(r.get("missing_headers", [])) or r.get("note", "")
+        print(f"{r.get('verdict', ''):12} {r.get('status', '-')!s:4} {r['host']}{r.get('path', '')}  {extra}", file=out)
     exposed = [r for r in all_rows if r.get("verdict") == "EXPOSED"]
     looks = [r for r in all_rows if r.get("verdict") == "LOOKS-SOFT-404"]
     stopped = [r for r in all_rows if r.get("verdict") in ("STOPPED", "ERROR")]
@@ -363,10 +378,13 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
         print(f"Not checked: {r['host']} ({r.get('note', '')})", file=out)
     asked = [r for r in all_rows if r.get("path") and r["verdict"] not in ("CONTROL", "HEADERS")]
     unclear = [r for r in asked if str(r.get("status", "")).startswith("5") or r["verdict"] in STOP_VERDICTS]
+    other = [r for r in asked if r["verdict"].startswith("OTHER-") and r not in unclear]
     moved = [r for r in asked if r["verdict"] == "REDIRECT"]
-    print(f"Checked {len(asked) - len(unclear)} of {len(paths) * len(targets)} path(s) on {len(targets)} host(s).", file=out)
+    print(f"Checked {len(asked) - len(unclear) - len(other)} of {len(paths) * len(targets)} path(s) on {len(targets)} host(s).", file=out)
     if unclear:
         print(f"{len(unclear)} path(s) gave a server error or a bot check: no answer, not a clean result.", file=out)
+    if other:
+        print(f"{len(other)} path(s) gave an answer that is neither a page nor a refusal (OTHER): look at each by hand.", file=out)
     walled = [h for h in targets if [r for r in asked if r["host"] == h]
               and all(r["verdict"] == "REDIRECT" for r in asked if r["host"] == h)]
     if moved:
@@ -375,7 +393,7 @@ def main(argv=None, fetch=http_fetch, sleep=time.sleep, out=sys.stdout) -> int:
         print(f"Not checked: {h} (every path redirects, so nothing on it was seen)", file=out)
     if exposed:
         return 1
-    return 3 if stopped or unclear or walled or looks else 0
+    return 3 if stopped or unclear or other or walled or looks else 0
 
 
 if __name__ == "__main__":

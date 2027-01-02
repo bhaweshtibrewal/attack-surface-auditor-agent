@@ -2,6 +2,17 @@
 
 All notable changes to Attack Surface Auditor Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.5
+
+Fixes to `exposure_probe.py`. Run it again on a site that answered every path with the same unusual code.
+
+- Fixed: a short password in a first line with a long text in front of it was printed and written to the evidence file. Everything after the first `=` or `:` is hidden now, however long the text before it is.
+- Fixed: a site that gave an answer such as 400 or 421 to every path ended as "0 EXPOSED" with exit code 0. Those paths are not counted as checked now and the run ends with exit code 3.
+- Fixed: a server that says 200 to HEAD and then 404, 403 or a redirect to GET was listed as EXPOSED.
+- Fixed: a server that refuses HEAD was said to miss all its security headers. A header that is sent twice was read only once.
+- Fixed: an exposed binary file could send control characters to your terminal. On a terminal that does not know a letter the run crashed and the evidence was lost. The evidence is written first now.
+- Fixed in `--extra`: a path that is in the built-in list too was asked and counted twice. `./notes.md`, a note behind ` # ` and a lone `%` led to a wrong address that looked absent. A whole web address is refused now.
+
 ## v0.4.4
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

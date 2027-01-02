@@ -312,3 +312,88 @@ def test_evidence_of_an_earlier_run_is_kept():
     assert old.read_text() == "evidence of run 1\n" and not (d / "nowhere").exists()
     new.write_text("")
     assert run(base + SEND + ["--out", str(new)], FakeSite({}))[0] == 0 and "example.com" in new.read_text()
+
+
+# Mistakes found on 2027-01-02.
+def _extra(text):
+    fd, p = tempfile.mkstemp(suffix=".txt")
+    os.write(fd, text.encode())
+    os.close(fd)
+    return p
+
+
+def test_a_short_password_behind_a_long_key_is_hidden():
+    line = "# settings of the customer facing shop, its admin panel and the nightly jobs, password=hunter2"
+    assert "hunter2" not in ep.mask_line(line) and ep.mask_line(line).startswith("# settings of the customer")
+    assert ep.mask_line("DB_PASSWORD = abc") == "DB_PASSWORD = ****" and ep.mask_line("ref: refs/heads/main") == "ref: ****"
+
+
+def test_200_on_head_and_404_on_get_is_not_exposed():
+    for st, verdict in ((404, "ABSENT"), (403, "HIDDEN"), (302, "REDIRECT"), (416, "EXPOSED"), (206, "EXPOSED")):
+        def fetch(scheme, host, method, path, max_bytes, timeout):
+            if path != "/.env":
+                return 404, {}, b""
+            return (200, {}, b"") if method == "HEAD" else (st, {}, b"Sorry, nothing here")
+        rows = ep.probe_host("site.example", ["/.env"], fetch, lambda s: None, 1.0)
+        assert rows[-1]["verdict"] == verdict, (st, rows[-1])
+
+
+def test_an_answer_it_does_not_know_is_not_clean():
+    for st in (400, 421, 418):
+        code, text = run(["--scope", scope_file("example.com")] + SEND, lambda *a: (st, {}, b""))
+        assert code == 3 and "Checked 0 of" in text and "look at each by hand" in text, text
+
+
+def test_headers_of_a_site_that_refuses_head():
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        return (405, {}, b"") if method == "HEAD" else (200, {"strict-transport-security": "max-age=1"}, b"x")
+    rows = ep.probe_host("site.example", [], fetch, lambda s: None, 1.0)
+    assert "HSTS" not in rows[-1]["missing_headers"] and rows[-1]["status"] == 200, rows[-1]
+
+
+def test_a_header_that_is_sent_twice_is_read_in_full():
+    import http.client
+
+    class Line:  # a connection that answers with these bytes: the release build allows no network, not even to itself
+        def sendall(self, data):
+            pass
+
+        def makefile(self, mode):
+            return io.BytesIO(b"HTTP/1.1 200 OK\r\nContent-Security-Policy: frame-ancestors 'none'\r\n"
+                              b"Content-Security-Policy: upgrade-insecure-requests\r\nContent-Length: 0\r\n\r\n")
+
+        def close(self):
+            pass
+    real = http.client.HTTPConnection.connect
+    http.client.HTTPConnection.connect = lambda self: setattr(self, "sock", Line())
+    try:
+        hd = ep.http_fetch("http", "site.example", "HEAD", "/", 0, 5)[1]
+    finally:
+        http.client.HTTPConnection.connect = real
+    assert hd["content-security-policy"] == "frame-ancestors 'none', upgrade-insecure-requests", hd
+
+
+def test_a_binary_file_does_not_reach_the_terminal_and_keeps_its_evidence():
+    site = FakeSite({"/.DS_Store": (200, b"\0\0\1Bud1\x1b[2J\x1b]0;x\7\xff\xe9"), "/README.md": (200, "# Café 你".encode())})
+    raw, path = io.BytesIO(), pathlib.Path(tempfile.mkdtemp(), "ev.jsonl")
+    out = io.TextIOWrapper(raw, encoding="ascii")
+    code = ep.main(["--scope", scope_file("example.com"), "--out", str(path)] + SEND, fetch=site, sleep=lambda s: None, out=out)
+    out.flush()
+    assert code == 1 and b"Bud1" in raw.getvalue() and not {0, 7, 27} & set(raw.getvalue())
+    assert "Caf\\u00e9" in path.read_text()
+
+
+def test_extra_paths_as_people_write_them():
+    seen = []
+
+    def fetch(scheme, host, method, path, max_bytes, timeout):
+        seen.append(path)
+        return 404, {}, b""
+    extra = _extra("./notes.md\nplan.md  # the plan\nREADME.md\nsale 50% off.txt\nC#notes.txt\na%20b.txt\n")
+    code, text = run(["--scope", scope_file("example.com"), "--extra", extra] + SEND, fetch)
+    assert code == 0 and seen.count("/README.md") == 1 and "Checked 30 of 30" in text, text
+    for p in ("/notes.md", "/plan.md", "/sale%2050%25%20off.txt", "/C%23notes.txt", "/a%20b.txt"):
+        assert p in seen, (p, seen)
+    seen.clear()
+    code, text = run(["--scope", scope_file("example.com"), "--extra", _extra("https://example.com/notes.md\n")] + SEND, fetch)
+    assert code == 2 and "path only" in text and not seen, text
